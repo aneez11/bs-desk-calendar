@@ -1,5 +1,9 @@
 # PLAN.md — BS Calendar for Windows 11 (Native, No Electron)
 
+> **Status:** Implemented. The stack below was reconciled with reality
+> (.NET 10 / `BSCalendar.slnx`) during audit remediation — see
+> `docs/AUDIT.md` and `docs/AUDIT-REMEDIATION-PLAN.md`.
+
 ## 1. Objective
 
 Build a native Windows 11 Bikram Sambat (BS) calendar with two delivery
@@ -21,8 +25,8 @@ settings screen is v2).
 
 ## 2. Stack
 
-- .NET 8, C# 12
-- Windows App SDK (latest stable) + WinUI 3
+- .NET 10 (SDK pinned by `global.json`), latest C#
+- Windows App SDK 1.8 + WinUI 3 (DesktopWidget); `Microsoft.WindowsAppSDK.Widgets` 1.8 (WidgetProvider)
 - MSIX packaging, self-signed cert for local/sideload distribution
 - No third-party NuGet packages unless justified in an ADR comment
 
@@ -31,7 +35,7 @@ settings screen is v2).
 ## 3. Solution Structure
 
 ```
-BSCalendar.sln
+BSCalendar.slnx
 ├── BSCalendar.Core/                  # class library, zero UI references
 │   ├── BsDate.cs                     # immutable BS date value type
 │   ├── BsConverter.cs                # AD <-> BS conversion

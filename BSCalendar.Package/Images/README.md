@@ -1,11 +1,10 @@
 # Package Images
 
-The `Package.appxmanifest` references the following visual assets. Supply
-PNG files at the listed paths before building the MSIX (they cannot be
-committed as binaries here):
+The `Package.appxmanifest` references the following visual assets. All four
+are now committed (generated "BS" tile artwork):
 
 - `StoreLogo.png` (50x50)
-- `Square44x44Logo.png` (44x44, plus 44x44 target + 24x24/white foregrounds)
+- `Square44x44Logo.png` (44x44)
 - `Square150x150Logo.png` (150x150)
 - `Wide310x150Logo.png` (310x150)
 

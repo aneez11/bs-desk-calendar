@@ -7,4 +7,12 @@
   <Project Path="BSCalendar.WidgetProvider/BSCalendar.WidgetProvider.csproj">
     <Platform Project="x64" />
   </Project>
+  <Project Path="BSCalendar.WidgetProvider.Tests/BSCalendar.WidgetProvider.Tests.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <!-- MSIX packaging project (wapproj): builds in Visual Studio / with
+       DesktopBridge targets available; kept out of headless CI builds. -->
+  <Project Path="BSCalendar.Package/BSCalendar.Package.wapproj">
+    <Platform Project="x64" />
+  </Project>
 </Solution>

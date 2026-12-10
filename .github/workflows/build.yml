@@ -1,0 +1,32 @@
+name: build
+
+# Audit gate (AGENTS.md): a red build fails CI. Core + tests are headless;
+# the WinUI/provider projects build on windows-latest. The MSIX wapproj
+# needs DesktopBridge targets from a Visual Studio install and is built
+# on a dev machine, not here (see README "Packaging").
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET (pinned by global.json)
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test Core
+        run: dotnet test BSCalendar.Core.Tests/BSCalendar.Core.Tests.csproj
+
+      - name: Test WidgetProvider (CardBuilder)
+        run: dotnet test BSCalendar.WidgetProvider.Tests/BSCalendar.WidgetProvider.Tests.csproj -p:Platform=x64
+
+      - name: Build DesktopWidget
+        run: dotnet build BSCalendar.DesktopWidget/BSCalendar.DesktopWidget.csproj -p:Platform=x64
+
+      - name: Build WidgetProvider
+        run: dotnet build BSCalendar.WidgetProvider/BSCalendar.WidgetProvider.csproj -p:Platform=x64
