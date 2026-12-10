@@ -36,7 +36,7 @@ public static class CardBuilder
             holidayLine = string.Empty;
 
         if (!string.IsNullOrEmpty(holidayLine))
-            body.Add(TextBlock(holidayLine, "Medium", "Bolder", "Attention"));
+            body.Add(TextBlock(holidayLine, "Medium", "Bolder", color: "Attention"));
 
         var card = new JsonObject
         {

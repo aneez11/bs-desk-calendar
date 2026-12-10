@@ -4,16 +4,19 @@
     <TargetFramework>net10.0-windows10.0.22000.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UseWinUI>true</UseWinUI>
+    <!-- No UseWinUI: this is a COM library with zero XAML; pulling the full
+         WinUI stack into the Widgets host process served no purpose. -->
     <WindowsPackageType>None</WindowsPackageType>
     <OutputType>Library</OutputType>
     <RootNamespace>BSCalendar.WidgetProvider</RootNamespace>
     <AssemblyName>BSCalendar.WidgetProvider</AssemblyName>
     <Platforms>x64</Platforms>
+    <!-- Matches PackageProjectReferenceGuid in BSCalendar.Package.wapproj. -->
+    <ProjectGuid>{6E3B4A12-1111-4B2A-9A1B-000000000003}</ProjectGuid>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260804001" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Widgets" Version="1.8.251231004" />
   </ItemGroup>
 
   <ItemGroup>
