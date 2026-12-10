@@ -14,36 +14,66 @@
           Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
           Padding="16,12">
 
+        <Grid.ContextFlyout>
+            <MenuFlyout x:Name="RootMenu">
+                <MenuFlyoutItem x:Name="MenuOpenCalendar" Text="Open calendar" Click="OpenCalendar_Click" />
+                <MenuFlyoutItem x:Name="MenuRefresh" Text="Refresh" Click="Refresh_Click" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem x:Name="MenuClose" Text="Close widget" Click="Close_Click" />
+            </MenuFlyout>
+        </Grid.ContextFlyout>
+
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
+        <!-- Toolbar: detail calendar + close (frameless window needs an exit) -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="2" Margin="0,0,0,4">
+            <Button x:Name="CalendarButton" Click="OpenCalendar_Click"
+                    AutomationProperties.Name="Open calendar"
+                    AutomationProperties.HelpText="Opens the full month calendar"
+                    Padding="6,2" Background="Transparent" BorderThickness="0">
+                <FontIcon Glyph="&#xE787;" FontSize="14" />
+            </Button>
+            <Button x:Name="CloseButton" Click="Close_Click"
+                    AutomationProperties.Name="Close widget"
+                    AutomationProperties.HelpText="Closes the calendar widget"
+                    Padding="6,2" Background="Transparent" BorderThickness="0">
+                <FontIcon Glyph="&#xE711;" FontSize="14" />
+            </Button>
+        </StackPanel>
+
         <!-- BS date (large) -->
         <TextBlock x:Name="BsDateText"
-                   Grid.Row="0"
+                   Grid.Row="1"
                    FontSize="26"
                    FontWeight="SemiBold"
-                   TextWrapping="NoWrap" />
+                   TextWrapping="NoWrap"
+                   AutomationProperties.Name="Bikram Sambat date" />
 
         <!-- AD date (subtle) -->
         <TextBlock x:Name="AdDateText"
-                   Grid.Row="1"
+                   Grid.Row="2"
                    FontSize="12"
                    Opacity="0.7"
-                   Margin="0,2,0,8" />
+                   Margin="0,2,0,8"
+                   AutomationProperties.Name="Gregorian date" />
 
         <!-- Tithi + next holiday -->
-        <StackPanel Grid.Row="2" Spacing="4">
+        <StackPanel Grid.Row="3" Spacing="4">
             <TextBlock x:Name="TithiText"
                        FontSize="13"
-                       TextWrapping="WrapWholeWords" />
+                       TextWrapping="WrapWholeWords"
+                       AutomationProperties.Name="Tithi" />
             <TextBlock x:Name="HolidayText"
                        FontSize="13"
                        FontWeight="SemiBold"
                        TextWrapping="WrapWholeWords"
-                       Foreground="{ThemeResource AccentFillColorDefaultBrush}" />
+                       Foreground="{ThemeResource AccentFillColorDefaultBrush}"
+                       AutomationProperties.Name="Holiday" />
         </StackPanel>
     </Grid>
 

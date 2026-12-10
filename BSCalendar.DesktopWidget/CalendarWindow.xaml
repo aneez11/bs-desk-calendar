@@ -1,0 +1,65 @@
+<Window
+    x:Class="BSCalendar.DesktopWidget.CalendarWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="BS Calendar">
+
+    <Grid Padding="16" RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Month navigation -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="PrevButton" Grid.Column="0" Click="Prev_Click"
+                    AutomationProperties.Name="Previous month" Padding="8,4">
+                <FontIcon Glyph="&#xE76B;" FontSize="14" />
+            </Button>
+            <TextBlock x:Name="MonthTitle" Grid.Column="1" HorizontalAlignment="Center"
+                       FontSize="20" FontWeight="SemiBold" AutomationProperties.Name="Current month" />
+            <Button x:Name="NextButton" Grid.Column="2" Click="Next_Click"
+                    AutomationProperties.Name="Next month" Padding="8,4">
+                <FontIcon Glyph="&#xE76C;" FontSize="14" />
+            </Button>
+        </Grid>
+
+        <!-- Weekday header (Sunday first) -->
+        <Grid Grid.Row="1" x:Name="WeekdayHeader">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+        </Grid>
+
+        <!-- 42-cell month grid, built in code-behind -->
+        <Grid Grid.Row="2" x:Name="MonthGrid" RowSpacing="2" ColumnSpacing="2" />
+
+        <!-- Selected-day detail -->
+        <StackPanel Grid.Row="3" Spacing="4" Margin="0,8,0,0">
+            <TextBlock x:Name="DetailBs" FontSize="16" FontWeight="SemiBold" AutomationProperties.Name="Selected BS date" />
+            <TextBlock x:Name="DetailAd" FontSize="13" AutomationProperties.Name="Selected Gregorian date" />
+            <TextBlock x:Name="DetailWeekday" FontSize="13" AutomationProperties.Name="Weekday" />
+            <TextBlock x:Name="DetailTithi" FontSize="13" AutomationProperties.Name="Tithi" />
+            <TextBlock x:Name="DetailHoliday" FontSize="13" FontWeight="SemiBold"
+                       Foreground="{ThemeResource AccentFillColorDefaultBrush}" AutomationProperties.Name="Holiday" />
+        </StackPanel>
+
+        <CheckBox x:Name="DevanagariToggle" Grid.Row="4" Content="Devanagari numerals"
+                  IsChecked="True" Checked="DevanagariToggle_Changed" Unchecked="DevanagariToggle_Changed"
+                  AutomationProperties.Name="Toggle Devanagari numerals" />
+    </Grid>
+
+</Window>

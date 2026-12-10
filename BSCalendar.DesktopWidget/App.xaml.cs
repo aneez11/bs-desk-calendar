@@ -13,7 +13,9 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        Interop.StartupRegistration.RegisterOnFirstRun();
+        // Startup registration does COM activation + file I/O: keep it off
+        // the UI thread so first launch never janks (audit §6).
+        _ = Interop.StartupRegistration.RegisterOnFirstRunAsync();
         _window = new MainWindow();
         _window.Activate();
     }

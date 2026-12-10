@@ -22,14 +22,43 @@ internal static class WindowStyleHelper
     private static extern int DwmSetWindowAttribute(
         IntPtr hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint { public int X; public int Y; }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool GetCursorPos(out NativePoint lpPoint);
+
     /// <summary>Retrieve the HWND backing a WinUI 3 <see cref="Window"/>.</summary>
     public static IntPtr GetWindowHandle(Window window) => WindowNative.GetWindowHandle(window);
 
-    /// <summary>Apply rounded window corners via DWM.</summary>
+    /// <summary>
+    /// Physical-pixel screen coordinates of the cursor. Window drag math
+    /// must use these (AppWindow.Position is physical pixels); mixing DIP
+    /// pointer positions with physical window positions lags the cursor
+    /// by the DPI scale factor on scaled displays (audit §6).
+    /// </summary>
+    public static (int X, int Y) GetCursorScreenPosition()
+    {
+        if (GetCursorPos(out var p)) return (p.X, p.Y);
+        AppLog.Warn($"GetCursorPos failed ({Marshal.GetLastWin32Error()})");
+        return (0, 0);
+    }
+
+    /// <summary>
+    /// Apply rounded window corners via DWM. Call after the window is
+    /// activated (a zero/not-yet-displayed HWND silently no-ops) and check
+    /// the HRESULT instead of discarding it.
+    /// </summary>
     public static void ApplyRoundedCorners(Window window)
     {
         var hwnd = GetWindowHandle(window);
+        if (hwnd == IntPtr.Zero)
+        {
+            AppLog.Warn("ApplyRoundedCorners: zero HWND, skipping");
+            return;
+        }
         int preference = DWMWCP_ROUND;
-        _ = DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
+        int hr = DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
+        if (hr != 0) AppLog.Warn($"ApplyRoundedCorners: DwmSetWindowAttribute HRESULT 0x{hr:X8}");
     }
 }
