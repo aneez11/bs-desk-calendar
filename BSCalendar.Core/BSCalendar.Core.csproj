@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>BSCalendar.Core</RootNamespace>
+    <AssemblyName>BSCalendar.Core</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- TreatWarningsAsErrors comes from Directory.Build.props (CS1591 suppressed there). -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="HolidayData.json" />
+  </ItemGroup>
+
+</Project>

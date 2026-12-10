@@ -1,0 +1,14 @@
+{
+  "$comment": "BS 2083 gazetted dates (MoHA / published 2026 calendars). Lunar observances are seeded per BS year and must be extended yearly (see HamroPatro extractor); fixed-date holidays carry annual:true and recur on the same BS month/day. Holi omitted for 2083 until its gazetted Phalguna Purnima date is seeded - do not guess lunar dates. 'type' is national|observance.",
+  "holidays": [
+    { "bs": "2083-01-01", "en": "Nepali New Year", "ne": "नेपाली नयाँ वर्ष", "type": "national", "annual": true },
+    { "bs": "2083-02-15", "en": "Republic Day", "ne": "गणतन्त्र दिवस", "type": "national", "annual": true },
+    { "bs": "2083-01-18", "en": "Buddha Jayanti", "ne": "बुद्ध जयन्ती", "type": "national" },
+    { "bs": "2083-05-13", "en": "Gai Jatra", "ne": "गाई जात्रा", "type": "observance" },
+    { "bs": "2083-06-25", "en": "Ghatasthapana (Dashain begins)", "ne": "घटस्थापना", "type": "national" },
+    { "bs": "2083-07-04", "en": "Vijaya Dashami", "ne": "विजया दशमी", "type": "national" },
+    { "bs": "2083-07-22", "en": "Laxmi Puja (Tihar)", "ne": "लक्ष्मी पूजा", "type": "national" },
+    { "bs": "2083-07-25", "en": "Bhai Tika", "ne": "भाई टीका", "type": "national" },
+    { "bs": "2083-10-01", "en": "Maghe Sankranti", "ne": "माघे सङ्क्रान्ति", "type": "observance", "annual": true }
+  ]
+}

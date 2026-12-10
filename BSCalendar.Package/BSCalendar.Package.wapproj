@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
+    <ProjectGuid>{6E3B4A12-1111-4B2A-9A1B-000000000001}</ProjectGuid>
+    <OutputType>Appx</OutputType>
+    <AppxPackage>true</AppxPackage>
+    <ContainsStartupProject>false</ContainsStartupProject>
+    <GenerateAppInstallerFile>False</GenerateAppInstallerFile>
+    <AppInstallerUpdateFrequency>1</AppInstallerUpdateFrequency>
+    <AppInstallerCheckForUpdateFrequency>OnApplicationRun</AppInstallerCheckForUpdateFrequency>
+    <TargetPlatformVersion>10.0.22000.0</TargetPlatformVersion>
+    <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <EntryPointProjectUniqueName>..\BSCalendar.DesktopWidget\BSCalendar.DesktopWidget.csproj</EntryPointProjectUniqueName>
+    <WapProjPath Condition=" '$(WapProjPath)' == '' ">$(MSBuildExtensionsPath)\Microsoft\DesktopBridge\</WapProjPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageProjectReference Include="..\BSCalendar.DesktopWidget\BSCalendar.DesktopWidget.csproj">
+      <ProjectReferenceGuid>{6E3B4A12-1111-4B2A-9A1B-000000000002}</ProjectReferenceGuid>
+    </PackageProjectReference>
+    <PackageProjectReference Include="..\BSCalendar.WidgetProvider\BSCalendar.WidgetProvider.csproj">
+      <ProjectReferenceGuid>{6E3B4A12-1111-4B2A-9A1B-000000000003}</ProjectReferenceGuid>
+    </PackageProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AppxManifest Include="Package.appxmanifest">
+      <SubType>Designer</SubType>
+    </AppxManifest>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Images\**\*" />
+  </ItemGroup>
+
+  <Import Project="$(WapProjPath)\Microsoft.DesktopBridge.targets" />
+</Project>

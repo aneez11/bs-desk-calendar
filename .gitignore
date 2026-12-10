@@ -1,0 +1,22 @@
+# Build output
+bin/
+obj/
+artifacts/
+.vs/
+*.user
+
+# MSIX packaging output
+AppPackages/
+BundleArtifacts/
+*.msix
+*.appx
+*.appxbundle
+
+# Local app data created during development runs
+logs/
+
+# OS/editor noise
+Thumbs.db
+Desktop.ini
+*.swp
+*~

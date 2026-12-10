@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10/2021"
+  xmlns:widgets="http://schemas.microsoft.com/appx/manifest/widgets/windows10/2021"
+  IgnorableNamespaces="uap uap5 rescap com widgets">
+
+  <Identity
+    Name="BSCalendar.DesktopWidget"
+    Publisher="CN=BSCalendar"
+    Version="1.0.0.0" />
+
+  <Properties>
+    <DisplayName>BSCalendar</DisplayName>
+    <PublisherDisplayName>BSCalendar</PublisherDisplayName>
+    <Logo>Images\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.22000.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="ne-NP" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App"
+      Executable="BSCalendar.DesktopWidget.exe"
+      EntryPoint="Windows.FullTrustApplication">
+
+      <uap:VisualElements
+        DisplayName="BS Calendar Widget"
+        BackgroundColor="transparent"
+        Description="Bikram Sambat calendar desktop widget"
+        Square150x150Logo="Images\Square150x150Logo.png"
+        Square44x44Logo="Images\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Images\Wide310x150Logo.png" />
+      </uap:VisualElements>
+
+      <!-- Widgets board provider registration -->
+      <Extensions>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:InProcessServer>
+              <com:Path>BSCalendar.WidgetProvider.dll</com:Path>
+              <com:Class Id="{6E3B4A12-1111-4B2A-9A1B-0000000000A1}"
+                         DisplayName="BSCalendar Widget Provider"
+                         ProgId="BSCalendar.WidgetProvider" />
+            </com:InProcessServer>
+          </com:ComServer>
+        </com:Extension>
+
+        <Extension Category="windows.widgets" xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">
+          <widgets:WidgetProvider
+            DisplayName="Bikram Sambat Calendar"
+            Description="Today's BS date, AD date and tithi in the Widgets board"
+            Id="BSCalendar.WidgetProvider"
+            AllowMultiple="false"
+            MinVersion="1.0.0">
+            <widgets:WidgetDefinition
+              Id="BS_CALENDAR_WIDGET"
+              DisplayName="Bikram Sambat Calendar"
+              Description="Today's Bikram Sambat date, Gregorian date and tithi"
+              AllowMultiple="false" />
+          </widgets:WidgetProvider>
+        </Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
