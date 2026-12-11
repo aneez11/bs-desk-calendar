@@ -12,13 +12,10 @@
      is bundled, Windows App SDK binaries are NOT (they come from the
      Microsoft.WindowsAppRuntime.1.8 framework package declared in
      Package.appxmanifest - AUDIT-2 §2.1).
-  2. Publishes BSCalendar.WidgetProvider (framework-dependent COM host -
-     EnableComHosting does not support self-contained, NETSDK1128) and
-     overlays its COM host files (comhost.dll + runtimeconfig/deps) onto
-     the stage, plus a local shared-framework layout
-     (shared\Microsoft.NETCore.App\<ver>) so the Widgets host can start the
-     provider's runtime from the package directory on machines without a
-     machine-wide .NET 10 runtime (AUDIT-2 §2.2).
+  2. Publishes BSCalendar.WidgetProvider as a self-contained out-of-process
+     COM server exe (manifest com:ExeServer) and overlays its exe/dll/deps/
+     runtimeconfig onto the stage (.NET runtime files are already there
+     from step 1, same SDK version).
   3. Stages Package.appxmanifest as AppxManifest.xml + the logo PNGs,
      generates resources.pri with makepri, packs with makeappx, and signs
      with signtool using a self-signed CN=BSCalendar certificate.
@@ -104,41 +101,22 @@ try {
         "-c", "Release", "-r", "win-x64", "--self-contained", "true",
         "-p:Platform=x64", "-p:BSCalendarPackaged=true", "-o", $StageDir)
 
-    # 2. Provider publish (framework-dependent: EnableComHosting rejects
-    #    self-contained, NETSDK1128); overlay ONLY its COM-host files. The
-    #    provider runtimeconfig therefore names Microsoft.NETCore.App, so
-    #    stage a local shared-framework layout too (see below) - a machine
-    #    with no .NET 10 runtime would otherwise fail to activate the
-    #    provider in the Widgets host (proof: AUDIT-2 §2.2, empty-root probe).
+    # 2. Provider publish (out-of-process COM server exe, self-contained
+    #    packaged mode like the app); overlay ONLY its program files. The
+    #    full .NET runtime is already in the stage from step 1 (same SDK
+    #    version), so republishing it here would just duplicate it.
     $providerOut = Join-Path (Split-Path $StageDir -Parent) "BSPackage-provider"
     if (Test-Path $providerOut) { Remove-Item $providerOut -Recurse -Force }
-    Invoke-Step "Publish WidgetProvider (COM host)" "dotnet" @(
+    Invoke-Step "Publish WidgetProvider (COM server exe)" "dotnet" @(
         "publish", "BSCalendar.WidgetProvider\BSCalendar.WidgetProvider.csproj",
-        "-c", "Release", "-r", "win-x64", "--self-contained", "false",
-        "-p:Platform=x64", "-o", $providerOut)
-    foreach ($f in @("BSCalendar.WidgetProvider.dll", "BSCalendar.WidgetProvider.comhost.dll",
+        "-c", "Release", "-r", "win-x64", "--self-contained", "true",
+        "-p:Platform=x64",
+        "-p:WindowsPackageType=MSIX", "-p:WindowsAppSDKSelfHost=false", "-o", $providerOut)
+    foreach ($f in @("BSCalendar.WidgetProvider.exe", "BSCalendar.WidgetProvider.dll",
                      "BSCalendar.WidgetProvider.runtimeconfig.json", "BSCalendar.WidgetProvider.deps.json")) {
         Copy-Item (Join-Path $providerOut $f) (Join-Path $StageDir $f) -Force
     }
     Remove-Item $providerOut -Recurse -Force
-
-    # 2a. Local dotnet-root layout for the provider runtime: the stage
-    #     already carries a flat hostfxr.dll (from step 1); add the canonical
-    #     host\fxr\<ver> copy and shared\Microsoft.NETCore.App\<ver> from the
-    #     machine's installed runtime so hostpolicy can resolve the framework
-    #     from the package directory when no machine runtime exists.
-    $runtimeLine = (dotnet --list-runtimes | Select-String "Microsoft.NETCore.App").Line
-    if (-not $runtimeLine) { throw "No Microsoft.NETCore.App runtime found via 'dotnet --list-runtimes'." }
-    $runtimeVersion = ($runtimeLine -split '\s+')[1]
-    $sharedRoot = ($runtimeLine -replace '.*\[(.*)\].*', '$1')
-    $sharedSrc = Join-Path $sharedRoot $runtimeVersion
-    $sharedDst = Join-Path (Join-Path (Join-Path $StageDir "shared") "Microsoft.NETCore.App") $runtimeVersion
-    New-Item -ItemType Directory $sharedDst -Force | Out-Null
-    Copy-Item (Join-Path $sharedSrc "*") $sharedDst -Recurse -Force
-    $dotnetRoot = Split-Path (Split-Path $sharedRoot -Parent) -Parent
-    $fxrDst = Join-Path (Join-Path (Join-Path $StageDir "host") "fxr") $runtimeVersion
-    New-Item -ItemType Directory $fxrDst -Force | Out-Null
-    Copy-Item (Join-Path (Join-Path (Join-Path $dotnetRoot "host") "fxr") "$runtimeVersion\hostfxr.dll") $fxrDst -Force
 
     # 2b. Compiled XAML payloads. `dotnet publish` in MSIX mode does NOT copy
     #     the .xbf/.pri files to the publish dir (the wapproj normally collects

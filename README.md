@@ -35,7 +35,7 @@ BSCalendar.slnx
 │                                     #   UI-agnostic, zero NuGet deps, offline.
 ├── BSCalendar.Core.Tests/            # xunit (net10.0, headless)
 ├── BSCalendar.DesktopWidget/         # WinUI 3 app (taskbar widget + detail calendar)
-├── BSCalendar.WidgetProvider/        # Widgets-board COM provider (comhost, SDK 1.8)
+├── BSCalendar.WidgetProvider/        # Widgets-board COM server exe (SDK 1.8)
 ├── BSCalendar.WidgetProvider.Tests/  # xunit for CardBuilder
 ├── BSCalendar.Package/               # MSIX wapproj + manifest + logo assets
 └── scripts/Package-Msix.ps1          # manual headless MSIX build/sign/install
@@ -110,12 +110,14 @@ Then build, sign and (optionally) reinstall in one step:
 ```
 
 The script publishes the app in packaged mode (`-p:BSCalendarPackaged=true`),
-overlays the provider's COM host (`EnableComHosting` — the manifest
-registers the `.comhost.dll`, not the managed DLL), stages the compiled
-`.xbf` payloads plus a local shared-framework layout, runs `makepri` /
-`makeappx pack` / `signtool sign`, and with `-Install` swaps the installed
-package. Output: `.\BSCalendar.msix` (git-ignored). Manual install
-equivalent: `Add-AppxPackage -Path .\BSCalendar.msix`.
+overlays the provider's out-of-process COM server exe (manifest
+`com:ExeServer`; the broker launches `BSCalendar.WidgetProvider.exe
+-RegisterProcessAsComServer`), stages the compiled `.xbf` payloads, runs
+`makepri` / `makeappx pack` / `signtool sign`, and with `-Install` swaps
+the installed package. Output: `.\BSCalendar.msix` (git-ignored). Manual
+install equivalent: `Add-AppxPackage -Path .\BSCalendar.msix`. To use the
+board widget: open the Widgets board (Win+W) → **＋** → **BSCalendar** →
+**Bikram Sambat Calendar** → **Add widget**.
 
 **Framework prerequisite:** the manifest declares a
 `Microsoft.WindowsAppRuntime.1.8` package dependency
@@ -123,9 +125,8 @@ equivalent: `Add-AppxPackage -Path .\BSCalendar.msix`.
 target machine needs the Windows App Runtime 1.8 framework installed —
 without it the install fails cleanly with a named missing dependency
 instead of the app crashing in `Microsoft.UI.Xaml.dll` (see
-`docs/AUDIT-2.md` §2.1). The Widgets provider additionally starts a
-`.NET 10` runtime from the staged shared-framework layout inside the
-package, so it does not need a machine-wide .NET install.
+`docs/AUDIT-2.md` §2.1). Both the app and the widget provider ship with a
+self-contained .NET runtime, so no machine-wide .NET install is needed.
 
 ### Visual Studio route
 
@@ -141,7 +142,7 @@ app + in-process COM widget provider) — see `docs/AUDIT.md` §9.
 `docs/AUDIT.md` is the first full-project audit (2026-12-11) and
 `docs/AUDIT-REMEDIATION-PLAN.md` is the phase-gated plan that closed it;
 `docs/AUDIT-2.md` is the follow-up audit (packaged-launch crash, provider
-COM hosting, solution build) and its fixes. The legacy WPF tray app that
+COM server hosting, solution build) and its fixes. The legacy WPF tray app that
 previously lived at the repository root was deleted in the Audit #2 pass
 (it remains in git history) — nothing in the solution, build or CI
 referenced it.

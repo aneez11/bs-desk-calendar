@@ -4,15 +4,21 @@
     <TargetFramework>net10.0-windows10.0.22000.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- No UseWinUI: this is a COM library with zero XAML; pulling the full
+    <!-- No UseWinUI: this is a COM server with zero XAML; pulling the full
          WinUI stack into the Widgets host process served no purpose. -->
     <WindowsPackageType>None</WindowsPackageType>
-    <!-- COM hosting (AUDIT-2 §2.2): generates BSCalendar.WidgetProvider.comhost.dll
-         (native DllGetClassObject shim) + runtimeconfig.json. The Widgets host
-         activates the CLSID from the comhost DLL registered in the manifest;
-         a bare managed DLL exports no COM entry points and can never activate. -->
-    <EnableComHosting>true</EnableComHosting>
-    <OutputType>Library</OutputType>
+    <!-- Out-of-process COM server exe (see Program.cs / AUDIT-2 §2.2): the
+         broker launches BSCalendar.WidgetProvider.exe
+         -RegisterProcessAsComServer (manifest com:ExeServer), which registers
+         the CLSID factory and serves IWidgetProvider callbacks in its own
+         process. In-process comhost activation never reached managed code
+         inside the WidgetBoard host process. -->
+    <OutputType>WinExe</OutputType>
+    <!-- Bootstrap (DDLM) initialization for this packaged process; a plain
+         library gets no auto-init. DeploymentManager auto-init is omitted:
+         it is for unpackaged framework detection and its module initializer
+         can crash before Main in this server process. -->
+    <WindowsAppSdkBootstrapInitialize>true</WindowsAppSdkBootstrapInitialize>
     <RootNamespace>BSCalendar.WidgetProvider</RootNamespace>
     <AssemblyName>BSCalendar.WidgetProvider</AssemblyName>
     <Platforms>x64</Platforms>

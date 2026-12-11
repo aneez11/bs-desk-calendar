@@ -397,5 +397,22 @@ finished tree:
   launch. (Pre-fix package crashed same-second every launch.)
 - **Provider activation probe** against the staged comhost: create → cast
   to `IWidgetProvider` → `Deactivate` call all succeed (see §2.2).
+
+**Addendum — Widgets board pinning (follow-up fix):** the probe-proven
+in-proc comhost proved insufficient in the real board: the provider was
+invisible in the picker, and after migrating the manifest to the current
+`uap3` AppExtension model it listed but pinning failed ("Error adding
+your widget") with no managed code ever running in the host. Root causes
+found by elimination: the legacy `windows.widgets` extension category
+(ignored by current hosts), the `com/windows10/2021` namespace with a
+braced `ProgId`/`Class Id` (broker requires base `com/windows10`
+namespace, bare GUIDs, no `ProgId` attribute — verified against
+Microsoft's samples), and in-proc activation itself. Final architecture:
+out-of-process `com:ExeServer` (`BSCalendar.WidgetProvider.exe
+-RegisterProcessAsComServer`, `WinRT.ComWrappersSupport` +
+`MarshalInspectable<IWidgetProvider>.FromManaged` factory — the
+documented C# pattern). Broker launch, `CreateInstance`, pinning, and card
+rendering in the board were all verified live by UI automation
+(screenshot: pinned card showing today's BS date/tithi/next holiday).
 - `legacy/` deleted; README/plan reconciled; historical audit docs left
   as the record of their pass.

@@ -4,9 +4,9 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10/2021"
-  xmlns:widgets="http://schemas.microsoft.com/appx/manifest/widgets/windows10/2021"
-  IgnorableNamespaces="uap uap5 rescap com widgets">
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  IgnorableNamespaces="uap uap5 rescap uap3">
 
   <Identity
     Name="BSCalendar.DesktopWidget"
@@ -57,31 +57,60 @@
       <Extensions>
         <com:Extension Category="windows.comServer">
           <com:ComServer>
-            <com:InProcessServer>
-              <!-- Native COM host shim (EnableComHosting), NOT the managed DLL:
-                   only the comhost exports DllGetClassObject (AUDIT-2 §2.2). -->
-              <com:Path>BSCalendar.WidgetProvider.comhost.dll</com:Path>
-              <com:Class Id="{6E3B4A12-1111-4B2A-9A1B-0000000000A1}"
-                         DisplayName="BSCalendar Widget Provider"
-                         ProgId="BSCalendar.WidgetProvider" />
-            </com:InProcessServer>
+            <!-- Out-of-process server: broker launches the provider exe,
+                 which registers its CLSID factory (Program.cs). GUIDs are
+                 bare (no braces) in both com:Class and CreateInstance,
+                 matching the widget-provider-manifest spec samples. -->
+            <com:ExeServer Executable="BSCalendar.WidgetProvider.exe"
+                           Arguments="-RegisterProcessAsComServer"
+                           DisplayName="BSCalendar Widget Provider">
+              <com:Class Id="6E3B4A12-1111-4B2A-9A1B-0000000000A1"
+                         DisplayName="BSCalendar Widget Provider" />
+            </com:ExeServer>
           </com:ComServer>
         </com:Extension>
 
-        <Extension Category="windows.widgets" xmlns="http://schemas.microsoft.com/appx/manifest/widgets/windows10/2021">
-          <widgets:WidgetProvider
-            DisplayName="Bikram Sambat Calendar"
-            Description="Today's BS date, AD date and tithi in the Widgets board"
-            Id="BSCalendar.WidgetProvider"
-            AllowMultiple="false"
-            MinVersion="1.0.0">
-            <widgets:WidgetDefinition
-              Id="BS_CALENDAR_WIDGET"
-              DisplayName="Bikram Sambat Calendar"
-              Description="Today's Bikram Sambat date, Gregorian date and tithi"
-              AllowMultiple="false" />
-          </widgets:WidgetProvider>
-        </Extension>
+        <!-- Widgets board registration (current uap3 AppExtension model;
+             the legacy windows.widgets category is ignored by current
+             board hosts, so the provider never appears in the picker).
+             Spec: learn.microsoft.com/windows/apps/develop/widgets/widget-provider-manifest -->
+        <uap3:Extension Category="windows.appExtension">
+          <uap3:AppExtension Name="com.microsoft.windows.widgets"
+                             DisplayName="BSCalendar"
+                             Id="BSCalendar.WidgetProvider">
+            <uap3:Properties>
+              <WidgetProvider>
+                <ProviderIcons>
+                  <Icon Path="Images\StoreLogo.png" />
+                </ProviderIcons>
+                <Activation>
+                  <!-- Bare GUID, no braces (per widget-provider-manifest spec samples). -->
+                  <CreateInstance ClassId="6E3B4A12-1111-4B2A-9A1B-0000000000A1" />
+                </Activation>
+                <Definitions>
+                  <Definition Id="BS_CALENDAR_WIDGET"
+                              DisplayName="Bikram Sambat Calendar"
+                              Description="Today's Bikram Sambat date, Gregorian date and tithi"
+                              AllowMultiple="false">
+                    <Capabilities>
+                      <Capability><Size Name="small" /></Capability>
+                      <Capability><Size Name="medium" /></Capability>
+                      <Capability><Size Name="large" /></Capability>
+                    </Capabilities>
+                    <ThemeResources>
+                      <Icons>
+                        <Icon Path="Images\Square44x44Logo.png" />
+                      </Icons>
+                      <Screenshots>
+                        <Screenshot Path="Images\Wide310x150Logo.png" DisplayAltText="Bikram Sambat Calendar widget" />
+                      </Screenshots>
+                    </ThemeResources>
+                  </Definition>
+                </Definitions>
+              </WidgetProvider>
+            </uap3:Properties>
+          </uap3:AppExtension>
+        </uap3:Extension>
       </Extensions>
     </Application>
   </Applications>
