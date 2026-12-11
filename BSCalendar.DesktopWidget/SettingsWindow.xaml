@@ -30,6 +30,20 @@
                 </StackPanel>
             </Border>
 
+            <!-- Taskbar -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Taskbar" FontSize="15" FontWeight="SemiBold" />
+                    <ToggleSwitch x:Name="TaskbarStripToggle" Header="Show Nepali date on taskbar"
+                                  Toggled="TaskbarStripToggle_Toggled"
+                                  AutomationProperties.Name="Show Nepali date on taskbar" />
+                    <TextBlock Text="A compact strip with today's BS date, docked on the taskbar next to the Widgets (weather) button. Click it to open the calendar. (Windows does not allow apps to change the weather button's own text.)"
+                               FontSize="12" Opacity="0.7" TextWrapping="WrapWholeWords" />
+                </StackPanel>
+            </Border>
+
             <!-- Startup -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"

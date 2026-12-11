@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     private DateTime _lastRefreshDate = DateTime.MinValue;
     private bool _positioned;
     private CalendarWindow? _calendarWindow;
+    private TaskbarStripWindow? _taskbarStrip;
 
     public MainWindow()
     {
@@ -129,6 +130,7 @@ public partial class MainWindow : Window
         _timer.Stop();
         SavePosition();
         _trayIcon.Dispose();
+        _taskbarStrip?.Close();
         _calendarWindow?.Close();
     }
 
@@ -210,7 +212,10 @@ public partial class MainWindow : Window
             bool devanagari = _settings.DevanagariNumerals;
             string BsLong(BsDate d) => devanagari ? d.ToLongDevanagari() : d.ToLongEnglish();
 
+            ApplyTaskbarStripVisibility();
             BsDateText.Text = BsLong(bs);
+            _taskbarStrip?.SetDate(bs, devanagari);
+            _taskbarStrip?.Reposition();
             _trayIcon.UpdateTip($"BS Calendar — {BsLong(bs)}");
             AdDateText.Text = devanagari
                 ? $"{today:dddd, MMMM d, yyyy}  ({bs.ToLongEnglish()})"
@@ -233,11 +238,28 @@ public partial class MainWindow : Window
 
     // --- Actions ------------------------------------------------------------
 
-    private void OpenCalendar_Click(object sender, RoutedEventArgs e)
+    /// <summary>Create/dispose the taskbar date strip per the persisted preference.</summary>
+    private void ApplyTaskbarStripVisibility()
+    {
+        if (_settings.ShowTaskbarStrip && _taskbarStrip is null)
+        {
+            _taskbarStrip = new TaskbarStripWindow(OpenCalendar);
+            _taskbarStrip.Activate();
+        }
+        else if (!_settings.ShowTaskbarStrip && _taskbarStrip is not null)
+        {
+            _taskbarStrip.Close();
+            _taskbarStrip = null;
+        }
+    }
+
+    private void OpenCalendar()
     {
         _calendarWindow ??= new CalendarWindow();
         _calendarWindow.Activate();
     }
+
+    private void OpenCalendar_Click(object sender, RoutedEventArgs e) => OpenCalendar();
 
     private void OpenSettings_Click(object sender, RoutedEventArgs e) => SettingsWindow.ShowOrActivate();
 

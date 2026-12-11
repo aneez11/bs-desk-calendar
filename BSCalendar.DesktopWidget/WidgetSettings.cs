@@ -19,6 +19,9 @@ internal sealed class WidgetSettings
     /// <summary>Show BS dates with Devanagari digits (२०८३) vs Latin (2083).</summary>
     public bool DevanagariNumerals { get; set; } = true;
 
+    /// <summary>Show the compact BS-date strip docked on the taskbar.</summary>
+    public bool ShowTaskbarStrip { get; set; } = true;
+
     /// <summary>
     /// Raised after a user-facing preference changes (Settings page only;
     /// silent position saves do not raise it). All windows live on the one

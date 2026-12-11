@@ -45,6 +45,7 @@ public partial class SettingsWindow : Window
 
         _syncing = true;
         DevanagariToggle.IsOn = _settings.DevanagariNumerals;
+        TaskbarStripToggle.IsOn = _settings.ShowTaskbarStrip;
 
         bool packaged = StartupRegistration.IsPackagedLocation();
         StartupToggle.IsOn = StartupRegistration.IsEnabled();
@@ -63,6 +64,13 @@ public partial class SettingsWindow : Window
     {
         if (_syncing) return;
         _settings.DevanagariNumerals = DevanagariToggle.IsOn;
+        _settings.SaveUserChange();
+    }
+
+    private void TaskbarStripToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_syncing) return;
+        _settings.ShowTaskbarStrip = TaskbarStripToggle.IsOn;
         _settings.SaveUserChange();
     }
 
