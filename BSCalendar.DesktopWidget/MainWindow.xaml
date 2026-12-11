@@ -30,8 +30,14 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Toolbar: detail calendar + close (frameless window needs an exit) -->
+        <!-- Toolbar: settings + detail calendar + close (frameless window needs an exit) -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="2" Margin="0,0,0,4">
+            <Button x:Name="SettingsButton" Click="OpenSettings_Click"
+                    AutomationProperties.Name="Settings"
+                    AutomationProperties.HelpText="Opens settings"
+                    Padding="6,2" Background="Transparent" BorderThickness="0">
+                <FontIcon Glyph="&#xE713;" FontSize="14" />
+            </Button>
             <Button x:Name="CalendarButton" Click="OpenCalendar_Click"
                     AutomationProperties.Name="Open calendar"
                     AutomationProperties.HelpText="Opens the full month calendar"

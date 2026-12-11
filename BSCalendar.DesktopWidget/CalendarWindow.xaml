@@ -13,13 +13,13 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Header: month title + AD range subtitle (left), Today + nav (right) -->
+        <!-- Header: month title + AD range subtitle (left), Today + settings + nav (right) -->
         <Grid Grid.Row="0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -37,12 +37,17 @@
                     Background="{ThemeResource AccentFillColorDefaultBrush}"
                     Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                     AutomationProperties.Name="Go to today" />
-            <Button x:Name="PrevButton" Grid.Column="2" Click="Prev_Click"
+            <Button x:Name="SettingsButton" Grid.Column="2" Click="OpenSettings_Click"
+                    AutomationProperties.Name="Settings"
+                    Width="34" Height="34" Padding="0" CornerRadius="17" Margin="0,0,8,0">
+                <FontIcon Glyph="&#xE713;" FontSize="14" />
+            </Button>
+            <Button x:Name="PrevButton" Grid.Column="3" Click="Prev_Click"
                     AutomationProperties.Name="Previous month"
                     Width="34" Height="34" Padding="0" CornerRadius="17" Margin="0,0,8,0">
                 <FontIcon Glyph="&#xE76B;" FontSize="14" />
             </Button>
-            <Button x:Name="NextButton" Grid.Column="3" Click="Next_Click"
+            <Button x:Name="NextButton" Grid.Column="4" Click="Next_Click"
                     AutomationProperties.Name="Next month"
                     Width="34" Height="34" Padding="0" CornerRadius="17">
                 <FontIcon Glyph="&#xE76C;" FontSize="14" />
@@ -84,10 +89,6 @@
                 <TextBlock x:Name="DetailTithi" FontSize="13" AutomationProperties.Name="Tithi" />
             </StackPanel>
         </Border>
-
-        <CheckBox x:Name="DevanagariToggle" Grid.Row="4" Content="Devanagari numerals"
-                  IsChecked="True" Checked="DevanagariToggle_Changed" Unchecked="DevanagariToggle_Changed"
-                  AutomationProperties.Name="Toggle Devanagari numerals" />
     </Grid>
 
 </Window>

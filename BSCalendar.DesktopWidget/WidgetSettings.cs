@@ -6,14 +6,25 @@ using BSCalendar.DesktopWidget.Interop;
 namespace BSCalendar.DesktopWidget;
 
 /// <summary>
-/// Persisted widget settings (%LOCALAPPDATA%\BSCalendar\settings.json):
-/// window position so the frameless widget reappears where it was left.
-/// Best-effort: any load/save failure falls back to defaults and logs.
+/// Persisted settings (%LOCALAPPDATA%\BSCalendar\settings.json): window
+/// position (widget reappears where it was left) and user preferences
+/// edited on the Settings page. Best-effort: any load/save failure falls
+/// back to defaults and logs.
 /// </summary>
 internal sealed class WidgetSettings
 {
     public int? WindowX { get; set; }
     public int? WindowY { get; set; }
+
+    /// <summary>Show BS dates with Devanagari digits (२०८३) vs Latin (2083).</summary>
+    public bool DevanagariNumerals { get; set; } = true;
+
+    /// <summary>
+    /// Raised after a user-facing preference changes (Settings page only;
+    /// silent position saves do not raise it). All windows live on the one
+    /// WinUI UI thread, so handlers run inline and may touch UI directly.
+    /// </summary>
+    public static event EventHandler? UserSettingsChanged;
 
     private static string SettingsPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -32,6 +43,13 @@ internal sealed class WidgetSettings
             AppLog.Error("WidgetSettings.Load failed, using defaults", ex);
             return new WidgetSettings();
         }
+    }
+
+    /// <summary>Save a user preference change and notify open windows.</summary>
+    public void SaveUserChange()
+    {
+        Save();
+        UserSettingsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Save()

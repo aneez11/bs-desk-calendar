@@ -30,7 +30,7 @@ public partial class CalendarWindow : Window
     private int _viewYear;
     private int _viewMonth;
     private BsDate _selected;
-    private bool _initialized; // guards XAML-fired events during InitializeComponent
+    private bool _devanagariNumerals = true; // persisted preference, owned by SettingsWindow
     private readonly List<Button> _cellButtons = new();
 
     public CalendarWindow()
@@ -58,12 +58,22 @@ public partial class CalendarWindow : Window
             _viewYear = 2083; _viewMonth = 1; _selected = new BsDate(2083, 1, 1);
         }
 
+        _devanagariNumerals = WidgetSettings.Load().DevanagariNumerals;
+        WidgetSettings.UserSettingsChanged += OnUserSettingsChanged;
+        Closed += (_, _) => WidgetSettings.UserSettingsChanged -= OnUserSettingsChanged;
+
         BuildWeekdayHeader();
         RenderMonth();
-        _initialized = true;
     }
 
-    private bool UseDevanagari => DevanagariToggle.IsChecked == true;
+    private void OnUserSettingsChanged(object? sender, EventArgs e)
+    {
+        _devanagariNumerals = WidgetSettings.Load().DevanagariNumerals;
+        BuildWeekdayHeader();
+        RenderMonth();
+    }
+
+    private bool UseDevanagari => _devanagariNumerals;
 
     private string Num(int value) => UseDevanagari ? BsDate.ToDevanagari(value) : value.ToString();
 
@@ -359,10 +369,5 @@ public partial class CalendarWindow : Window
         RenderMonth();
     }
 
-    private void DevanagariToggle_Changed(object sender, RoutedEventArgs e)
-    {
-        if (!_initialized) return;
-        BuildWeekdayHeader();
-        RenderMonth();
-    }
+    private void OpenSettings_Click(object sender, RoutedEventArgs e) => SettingsWindow.ShowOrActivate();
 }

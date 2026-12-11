@@ -21,7 +21,7 @@ public partial class MainWindow : Window
 {
     private readonly AppWindow _appWindow;
     private readonly DispatcherQueueTimer _timer;
-    private readonly WidgetSettings _settings;
+    private WidgetSettings _settings; // reloaded when Settings page changes preferences
     private readonly TrayIcon _trayIcon;
 
     private bool _dragging;
@@ -61,7 +61,14 @@ public partial class MainWindow : Window
 
         Activated += MainWindow_Activated;
         Closed += MainWindow_Closed;
+        WidgetSettings.UserSettingsChanged += OnUserSettingsChanged;
 
+        Refresh();
+    }
+
+    private void OnUserSettingsChanged(object? sender, EventArgs e)
+    {
+        _settings = WidgetSettings.Load();
         Refresh();
     }
 
@@ -118,6 +125,7 @@ public partial class MainWindow : Window
 
     private void MainWindow_Closed(object sender, WindowEventArgs args)
     {
+        WidgetSettings.UserSettingsChanged -= OnUserSettingsChanged;
         _timer.Stop();
         SavePosition();
         _trayIcon.Dispose();
@@ -175,7 +183,7 @@ public partial class MainWindow : Window
         // inside a toolbar Button, at any depth.
         for (DependencyObject? o = e.OriginalSource as DependencyObject; o is not null; o = VisualTreeHelper.GetParent(o))
         {
-            if (o is FrameworkElement fe && fe.Name is "CalendarButton" or "CloseButton")
+            if (o is FrameworkElement fe && fe.Name is "CalendarButton" or "SettingsButton" or "CloseButton")
                 return true;
         }
         return false;
@@ -199,14 +207,19 @@ public partial class MainWindow : Window
             var todayHoliday = HolidayData.Default.GetForDate(bs);
             var upcoming = todayHoliday is null ? HolidayData.Default.GetUpcoming(bs) : null;
 
-            BsDateText.Text = bs.ToLongDevanagari();
-            AdDateText.Text = $"{today:dddd, MMMM d, yyyy}  ({bs.ToLongEnglish()})";
+            bool devanagari = _settings.DevanagariNumerals;
+            string BsLong(BsDate d) => devanagari ? d.ToLongDevanagari() : d.ToLongEnglish();
+
+            BsDateText.Text = BsLong(bs);
+            AdDateText.Text = devanagari
+                ? $"{today:dddd, MMMM d, yyyy}  ({bs.ToLongEnglish()})"
+                : $"{today:dddd, MMMM d, yyyy}";
             TithiText.Text = $"तिथि: {tithi.NameNepali}";
 
             if (todayHoliday is not null)
                 HolidayText.Text = $"आज: {todayHoliday.NepaliName}";
             else if (upcoming is not null)
-                HolidayText.Text = $"अर्को: {upcoming.NepaliName} ({upcoming.Date.ToLongDevanagari()})";
+                HolidayText.Text = $"अर्को: {upcoming.NepaliName} ({BsLong(upcoming.Date)})";
             else
                 HolidayText.Text = string.Empty;
         }
@@ -224,6 +237,8 @@ public partial class MainWindow : Window
         _calendarWindow ??= new CalendarWindow();
         _calendarWindow.Activate();
     }
+
+    private void OpenSettings_Click(object sender, RoutedEventArgs e) => SettingsWindow.ShowOrActivate();
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => Refresh();
 

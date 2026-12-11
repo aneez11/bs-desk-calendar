@@ -1,0 +1,67 @@
+<Window
+    x:Class="BSCalendar.DesktopWidget.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="BSCalendar Settings">
+
+    <ScrollViewer>
+        <StackPanel Padding="20" Spacing="16">
+
+            <StackPanel Spacing="2">
+                <TextBlock Text="Settings" FontSize="26" FontWeight="Bold"
+                           AutomationProperties.Name="Settings" />
+                <TextBlock Text="सेटिङ · BSCalendar" FontSize="12" Opacity="0.65" />
+            </StackPanel>
+
+            <!-- Appearance -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Appearance" FontSize="15" FontWeight="SemiBold" />
+                    <ToggleSwitch x:Name="DevanagariToggle" Header="Devanagari numerals"
+                                  Toggled="DevanagariToggle_Toggled"
+                                  AutomationProperties.Name="Devanagari numerals" />
+                    <TextBlock Text="Show BS years and days with Devanagari digits (२०८३) instead of Latin digits (2083). Applies to the widget and the calendar."
+                               FontSize="12" Opacity="0.7" TextWrapping="WrapWholeWords" />
+                </StackPanel>
+            </Border>
+
+            <!-- Startup -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Startup" FontSize="15" FontWeight="SemiBold" />
+                    <ToggleSwitch x:Name="StartupToggle" Header="Launch at Windows startup"
+                                  Toggled="StartupToggle_Toggled"
+                                  AutomationProperties.Name="Launch at Windows startup" />
+                    <TextBlock Text="Creates a shortcut in your Startup folder so the widget appears when you sign in."
+                               FontSize="12" Opacity="0.7" TextWrapping="WrapWholeWords" />
+                    <TextBlock x:Name="PackagedNote"
+                               Text="Unavailable in the packaged (MSIX) build — a Startup shortcut cannot target the packaged app."
+                               FontSize="12" Foreground="#B42318" TextWrapping="WrapWholeWords"
+                               Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+
+            <!-- About -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="About" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock x:Name="VersionText" FontSize="12" Opacity="0.85" />
+                    <TextBlock x:Name="RangeText" FontSize="12" Opacity="0.85" />
+                    <TextBlock Text="Works fully offline. Holidays: gazetted Nepali public holidays. Tithi: mean-motion approximation (accurate to ±1 day near boundaries)."
+                               FontSize="12" Opacity="0.7" TextWrapping="WrapWholeWords" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+
+</Window>

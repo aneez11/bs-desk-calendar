@@ -31,18 +31,57 @@ internal static class StartupRegistration
         try
         {
             if (File.Exists(FlagFile)) return;
+            TryCreateShortcut();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("StartupRegistration.RegisterOnFirstRun failed", ex);
+        }
+    }
 
+    /// <summary>True when running from a packaged (WindowsApps) location,
+    /// where a Startup-folder shortcut cannot target the exe reliably.</summary>
+    public static bool IsPackagedLocation()
+    {
+        var exePath = Process.GetCurrentProcess().MainModule?.FileName;
+        return !string.IsNullOrEmpty(exePath) &&
+               exePath.Contains("WindowsApps", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Ground truth for the Settings toggle: the shortcut exists.</summary>
+    public static bool IsEnabled() => File.Exists(ShortcutPath);
+
+    /// <summary>
+    /// Enable launch at sign-in (Settings page). Returns false — without
+    /// registering — when packaged or when shortcut creation fails; the
+    /// caller reverts its toggle. Runs file I/O + late-bound COM: call off
+    /// the UI thread where practical, but it is short.
+    /// </summary>
+    public static bool Enable()
+    {
+        try { return TryCreateShortcut(); }
+        catch (Exception ex)
+        {
+            AppLog.Error("StartupRegistration.Enable failed", ex);
+            return false;
+        }
+    }
+
+    private static bool TryCreateShortcut()
+    {
+        try
+        {
             var exePath = Process.GetCurrentProcess().MainModule?.FileName;
-            if (string.IsNullOrEmpty(exePath)) return;
+            if (string.IsNullOrEmpty(exePath)) return false;
 
             if (exePath.Contains("WindowsApps", StringComparison.OrdinalIgnoreCase))
             {
                 AppLog.Info("StartupRegistration skipped: running from a packaged (WindowsApps) location.");
-                return;
+                return false;
             }
 
             var startupDir = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
-            if (string.IsNullOrEmpty(startupDir)) { AppLog.Warn("StartupRegistration: no Startup folder."); return; }
+            if (string.IsNullOrEmpty(startupDir)) { AppLog.Warn("StartupRegistration: no Startup folder."); return false; }
 
             // Late-bound WScript.Shell COM — no compile-time COM reference required.
             var shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
@@ -59,10 +98,12 @@ internal static class StartupRegistration
             Directory.CreateDirectory(Path.GetDirectoryName(FlagFile)!);
             File.WriteAllText(FlagFile, DateTime.UtcNow.ToString("O"));
             AppLog.Info($"Startup shortcut registered: {ShortcutPath}");
+            return true;
         }
         catch (Exception ex)
         {
-            AppLog.Error("StartupRegistration.RegisterOnFirstRun failed", ex);
+            AppLog.Error("StartupRegistration.TryCreateShortcut failed", ex);
+            return false;
         }
     }
 

@@ -11,11 +11,16 @@ data is embedded in `BSCalendar.Core`.
    (Devanagari), AD date, tithi and today's/next holiday. Draggable
    (DPI-correct), position persisted, close via toolbar button, right-click
    menu or tray icon, tray icon with tooltip and context menu.
-2. **Detail calendar** (in `BSCalendar.DesktopWidget`) — full month grid
-   (42 cells, Sunday-first, other-month days dimmed, today accented),
-   month/year navigation, selected-day detail (BS/AD/weekday/tithi/
-   holiday), Devanagari numeral toggle, follows system light/dark.
-3. **Widgets board provider** (`BSCalendar.WidgetProvider`) — a real entry
+2. **Detail calendar** (in `BSCalendar.DesktopWidget`) — Hamro-Patro-style
+   full month grid: per cell, holiday name (red), AD day corner, big BS
+   day (red on Saturdays/holidays, green on today), tithi line; other-month
+   days dimmed. Month title with Gregorian range, Today/prev/next
+   navigation, selected-day detail card (BS/AD/weekday/tithi/holiday,
+   today badge), follows system light/dark.
+3. **Settings page** (gear button on widget + calendar) — persisted
+   Devanagari-numerals preference (applies live to both windows) and
+   launch-at-Windows-startup registration, plus an About card.
+4. **Widgets board provider** (`BSCalendar.WidgetProvider`) — a real entry
    in the Windows 11 Widgets panel (Win+W) rendering an Adaptive Card,
    built against Windows App SDK 1.8 (`Microsoft.Windows.Widgets`).
 
