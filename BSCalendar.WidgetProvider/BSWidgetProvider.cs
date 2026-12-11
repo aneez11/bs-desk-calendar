@@ -18,6 +18,7 @@ namespace BSCalendar.WidgetProvider;
 [ComVisible(true)]
 [Guid("6E3B4A12-1111-4B2A-9A1B-0000000000A1")]
 [ClassInterface(ClassInterfaceType.None)]
+[ComDefaultInterface(typeof(IWidgetProvider))]
 public sealed class BSWidgetProvider : IWidgetProvider
 {
     private readonly ConcurrentDictionary<string, WidgetContext> _widgets = new(StringComparer.Ordinal);

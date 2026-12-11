@@ -6,8 +6,17 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWinUI>true</UseWinUI>
+    <!-- Default: unpackaged dev builds self-host the Windows App SDK
+         binaries (run straight from bin/). Packaged MSIX builds pass
+         -p:BSCalendarPackaged=true (see scripts/Package-Msix.ps1): the
+         Windows App Runtime then comes from the Microsoft.WindowsAppRuntime.1.8
+         framework package declared in Package.appxmanifest, NOT loose copies.
+         Shipping packaged bits built with the self-host defaults above is
+         what crashed on launch in Microsoft.UI.Xaml.dll (AUDIT-2 §2.1). -->
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfHost>true</WindowsAppSDKSelfHost>
+    <WindowsPackageType Condition="'$(BSCalendarPackaged)' == 'true'">MSIX</WindowsPackageType>
+    <WindowsAppSDKSelfHost Condition="'$(BSCalendarPackaged)' == 'true'">false</WindowsAppSDKSelfHost>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <RootNamespace>BSCalendar.DesktopWidget</RootNamespace>
     <AssemblyName>BSCalendar.DesktopWidget</AssemblyName>

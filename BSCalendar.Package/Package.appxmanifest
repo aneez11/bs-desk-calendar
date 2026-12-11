@@ -11,7 +11,8 @@
   <Identity
     Name="BSCalendar.DesktopWidget"
     Publisher="CN=BSCalendar"
-    Version="1.0.0.0" />
+    Version="1.0.0.0"
+    ProcessorArchitecture="x64" />
 
   <Properties>
     <DisplayName>BSCalendar</DisplayName>
@@ -20,7 +21,18 @@
   </Properties>
 
   <Dependencies>
-    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.22000.0" />
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+    <!-- Windows App Runtime framework (AUDIT-2 §2.1): Microsoft.UI.Xaml.dll and
+         the other WASDK native binaries live in this framework package and are
+         bound via Dynamic Dependency. Without this declaration the packaged app
+         failfasts in Microsoft.UI.Xaml.dll (0xc000027b) on launch. MinVersion is
+         the runtime version of the referenced WASDK 1.8.260804001
+         (Microsoft.WindowsAppSDK.Runtime 8000.946.1701.0). -->
+    <PackageDependency
+      Name="Microsoft.WindowsAppRuntime.1.8"
+      Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+      MinVersion="8000.946.1701.0"
+      ProcessorArchitecture="x64" />
   </Dependencies>
 
   <Resources>
@@ -47,7 +59,9 @@
         <com:Extension Category="windows.comServer">
           <com:ComServer>
             <com:InProcessServer>
-              <com:Path>BSCalendar.WidgetProvider.dll</com:Path>
+              <!-- Native COM host shim (EnableComHosting), NOT the managed DLL:
+                   only the comhost exports DllGetClassObject (AUDIT-2 §2.2). -->
+              <com:Path>BSCalendar.WidgetProvider.comhost.dll</com:Path>
               <com:Class Id="{6E3B4A12-1111-4B2A-9A1B-0000000000A1}"
                          DisplayName="BSCalendar Widget Provider"
                          ProgId="BSCalendar.WidgetProvider" />

@@ -7,6 +7,11 @@
     <!-- No UseWinUI: this is a COM library with zero XAML; pulling the full
          WinUI stack into the Widgets host process served no purpose. -->
     <WindowsPackageType>None</WindowsPackageType>
+    <!-- COM hosting (AUDIT-2 §2.2): generates BSCalendar.WidgetProvider.comhost.dll
+         (native DllGetClassObject shim) + runtimeconfig.json. The Widgets host
+         activates the CLSID from the comhost DLL registered in the manifest;
+         a bare managed DLL exports no COM entry points and can never activate. -->
+    <EnableComHosting>true</EnableComHosting>
     <OutputType>Library</OutputType>
     <RootNamespace>BSCalendar.WidgetProvider</RootNamespace>
     <AssemblyName>BSCalendar.WidgetProvider</AssemblyName>
