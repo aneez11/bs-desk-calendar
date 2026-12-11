@@ -30,10 +30,10 @@ BSCalendar.slnx
 │                                     #   UI-agnostic, zero NuGet deps, offline.
 ├── BSCalendar.Core.Tests/            # xunit (net10.0, headless)
 ├── BSCalendar.DesktopWidget/         # WinUI 3 app (taskbar widget + detail calendar)
-├── BSCalendar.WidgetProvider/        # Widgets-board COM provider (SDK 1.8)
+├── BSCalendar.WidgetProvider/        # Widgets-board COM provider (comhost, SDK 1.8)
 ├── BSCalendar.WidgetProvider.Tests/  # xunit for CardBuilder
-└── BSCalendar.Package/               # MSIX wapproj + manifest + logo assets
-legacy/                               # quarantined pre-remediation WPF app — do not build
+├── BSCalendar.Package/               # MSIX wapproj + manifest + logo assets
+└── scripts/Package-Msix.ps1          # manual headless MSIX build/sign/install
 ```
 
 Dependency direction is one-way (`DesktopWidget`/`WidgetProvider` →
@@ -75,26 +75,64 @@ errors (`Directory.Build.props`).
 
 ## Packaging (MSIX sideload)
 
-The `BSCalendar.Package` wapproj requires Visual Studio (or an install
-with the DesktopBridge/MSIX targets) plus the Windows SDK — it is
-intentionally not built in headless CI.
+Two routes; the manual script is the supported headless path (the wapproj
+needs Visual Studio DesktopBridge targets and is intentionally not built
+in CI).
 
-1. Build `BSCalendar.DesktopWidget` and `BSCalendar.WidgetProvider` (x64).
-2. Build the package project; signing uses a self-signed certificate
-   whose subject matches `Publisher="CN=BSCalendar"` in
-   `Package.appxmanifest` — trust that cert on the target machine first.
-3. Install:
-   ```powershell
-   Add-AppxPackage -Path .\BSCalendar.Package_1.0.0.0_x64.msix
-   ```
+### Manual route (recommended here): `scripts/Package-Msix.ps1`
+
+Requires the Windows SDK x64 tools (`makeappx` / `makepri` / `signtool`,
+default `C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64`) and
+a self-signed `CN=BSCalendar` code-signing certificate (create once, trust
+the `.cer` in `LocalMachine\TrustedPeople`; Developer Mode on):
+
+```powershell
+$c = New-SelfSignedCertificate -Type Custom -Subject "CN=BSCalendar" `
+  -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My `
+  -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3","2.5.29.19={text}")
+Export-Certificate -Cert $c -FilePath BSCalendar.cer
+Import-Certificate -FilePath BSCalendar.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople  # admin
+```
+
+Then build, sign and (optionally) reinstall in one step:
+
+```powershell
+.\scripts\Package-Msix.ps1 -Install
+```
+
+The script publishes the app in packaged mode (`-p:BSCalendarPackaged=true`),
+overlays the provider's COM host (`EnableComHosting` — the manifest
+registers the `.comhost.dll`, not the managed DLL), stages the compiled
+`.xbf` payloads plus a local shared-framework layout, runs `makepri` /
+`makeappx pack` / `signtool sign`, and with `-Install` swaps the installed
+package. Output: `.\BSCalendar.msix` (git-ignored). Manual install
+equivalent: `Add-AppxPackage -Path .\BSCalendar.msix`.
+
+**Framework prerequisite:** the manifest declares a
+`Microsoft.WindowsAppRuntime.1.8` package dependency
+(`MinVersion 8000.946.1701.0`, the runtime of WASDK 1.8.260804001), so the
+target machine needs the Windows App Runtime 1.8 framework installed —
+without it the install fails cleanly with a named missing dependency
+instead of the app crashing in `Microsoft.UI.Xaml.dll` (see
+`docs/AUDIT-2.md` §2.1). The Widgets provider additionally starts a
+`.NET 10` runtime from the staged shared-framework layout inside the
+package, so it does not need a machine-wide .NET install.
+
+### Visual Studio route
+
+Open `BSCalendar.Package\BSCalendar.Package.wapproj` in Visual Studio
+(with the DesktopBridge/MSIX workloads) and build the package project;
+signing uses the same self-signed `CN=BSCalendar` certificate.
 
 The package declares `runFullTrust` (required for the full-trust widget
 app + in-process COM widget provider) — see `docs/AUDIT.md` §9.
 
 ## Project history
 
-`docs/AUDIT.md` is the full-project audit (2026-12-11) and
-`docs/AUDIT-REMEDIATION-PLAN.md` is the phase-gated plan that closed it.
-The legacy WPF tray app that previously lived at the repository root is
-quarantined under `legacy/` (see `legacy/QUARANTINED.md`) — it is not
-part of the solution and must not be built.
+`docs/AUDIT.md` is the first full-project audit (2026-12-11) and
+`docs/AUDIT-REMEDIATION-PLAN.md` is the phase-gated plan that closed it;
+`docs/AUDIT-2.md` is the follow-up audit (packaged-launch crash, provider
+COM hosting, solution build) and its fixes. The legacy WPF tray app that
+previously lived at the repository root was deleted in the Audit #2 pass
+(it remains in git history) — nothing in the solution, build or CI
+referenced it.

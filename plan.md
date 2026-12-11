@@ -51,9 +51,9 @@ BSCalendar.slnx
 │   │   └── WindowStyleHelper.cs      # P/Invoke: strip chrome, set topmost
 │   └── Assets/
 │
-├── BSCalendar.WidgetProvider/        # Widgets board COM provider
-│   ├── BSWidgetProvider.cs
-│   ├── Widgets/bs-calendar.json      # Adaptive Card template
+├── BSCalendar.WidgetProvider/        # Widgets board COM provider (EnableComHosting)
+│   ├── BSWidgetProvider.cs           # IWidgetProvider (COM host shim)
+│   ├── CardBuilder.cs                # Adaptive Card JSON built in code
 │   └── AppExtension registration
 │
 └── BSCalendar.Package/               # MSIX packaging project
@@ -123,8 +123,8 @@ enforceable boundary, and CI should fail if that's violated.
 ### Phase 3 — Widgets board provider
 - Implement `IWidgetProvider` (`CreateWidget`, `Activate`, `Deactivate`,
   `DeleteWidget`, `OnActionInvoked`, `OnWidgetContextChanged`).
-- Author `bs-calendar.json` Adaptive Card template (BS date large,
-  AD date subtle, tithi + next holiday line).
+- Build the Adaptive Card JSON in code (`CardBuilder`) — BS date large,
+  AD date subtle, tithi + next holiday line. (No separate template file.)
 - Register `com.microsoft.windows.widgets` app extension in the package
   manifest, define widget metadata (title, description, icon).
 - Wire `UpdateWidget` to call into `Core` the same way the desktop
@@ -134,9 +134,14 @@ enforceable boundary, and CI should fail if that's violated.
 
 ### Phase 4 — Packaging
 - Single MSIX (`BSCalendar.Package`) bundling `DesktopWidget` exe +
-  `WidgetProvider` COM server + manifest declaring both.
+  `WidgetProvider` COM server + manifest declaring both. The manifest
+  declares the `Microsoft.WindowsAppRuntime.1.8` framework dependency —
+  without it the packaged app failfasts in `Microsoft.UI.Xaml.dll`
+  (`docs/AUDIT-2.md` §2.1).
 - Self-signed cert for sideload; document install steps
-  (`Add-AppxPackage`, trust the cert).
+  (`Add-AppxPackage`, trust the cert). Headless machines use
+  `scripts/Package-Msix.ps1` (manual MakeAppx route) instead of the
+  wapproj.
 - Register desktop widget for auto-start (Startup folder shortcut or
   Task Scheduler entry created on first run, not install-time).
 - Acceptance: clean install on a fresh Windows 11 VM produces both a
