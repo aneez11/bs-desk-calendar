@@ -15,6 +15,7 @@ namespace BSCalendar.DesktopWidget.Interop;
 internal sealed class TrayIcon : IDisposable
 {
     private const uint NIM_ADD = 0x00000000;
+    private const uint NIM_MODIFY = 0x00000001;
     private const uint NIM_DELETE = 0x00000002;
     private const uint NIF_MESSAGE = 0x00000001;
     private const uint NIF_ICON = 0x00000002;
@@ -31,6 +32,8 @@ internal sealed class TrayIcon : IDisposable
     private readonly WndProcDelegate _wndProc; // rooted: must outlive the window
     private IntPtr _hwnd;
     private IntPtr _icon;      // loaded tray.ico handle (owned; stock icon when zero)
+    private string _tipText = "BS Calendar — Bikram Sambat widget";
+    private bool _isAdded;
     private bool _disposed;
 
     private delegate IntPtr WndProcDelegate(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
@@ -168,16 +171,47 @@ internal sealed class TrayIcon : IDisposable
                 UFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP,
                 UCallbackMessage = WM_TRAYICON,
                 HIcon = LoadTrayIcon(),
-                SzTip = "BS Calendar — Bikram Sambat widget",
+                SzTip = _tipText,
                 SzInfo = "",
                 SzInfoTitle = "",
             };
             if (!Shell_NotifyIcon(NIM_ADD, ref nid))
                 AppLog.Warn($"TrayIcon: Shell_NotifyIcon(NIM_ADD) failed ({Marshal.GetLastWin32Error()})");
+            else
+                _isAdded = true;
         }
         catch (Exception ex)
         {
             AppLog.Error("TrayIcon.Show failed", ex);
+        }
+    }
+
+    /// <summary>
+    /// Update the taskbar tray tooltip (the sanctioned Windows 11 taskbar
+    /// surface for this app). Safe before Show(): the text is used on add.
+    /// </summary>
+    public void UpdateTip(string tip)
+    {
+        _tipText = tip;
+        if (!_isAdded || _hwnd == IntPtr.Zero || _disposed) return;
+        try
+        {
+            var nid = new NotifyIconData
+            {
+                CbSize = (uint)Marshal.SizeOf<NotifyIconData>(),
+                HWnd = _hwnd,
+                UId = 1,
+                UFlags = NIF_TIP,
+                SzTip = tip,
+                SzInfo = "",
+                SzInfoTitle = "",
+            };
+            if (!Shell_NotifyIcon(NIM_MODIFY, ref nid))
+                AppLog.Warn($"TrayIcon: Shell_NotifyIcon(NIM_MODIFY) failed ({Marshal.GetLastWin32Error()})");
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("TrayIcon.UpdateTip failed", ex);
         }
     }
 

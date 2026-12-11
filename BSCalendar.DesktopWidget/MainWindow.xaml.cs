@@ -211,6 +211,7 @@ public partial class MainWindow : Window
             string BsLong(BsDate d) => devanagari ? d.ToLongDevanagari() : d.ToLongEnglish();
 
             BsDateText.Text = BsLong(bs);
+            _trayIcon.UpdateTip($"BS Calendar — {BsLong(bs)}");
             AdDateText.Text = devanagari
                 ? $"{today:dddd, MMMM d, yyyy}  ({bs.ToLongEnglish()})"
                 : $"{today:dddd, MMMM d, yyyy}";
