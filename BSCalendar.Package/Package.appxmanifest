@@ -55,7 +55,7 @@
           </com:ComServer>
         </com:Extension>
 
-        <Extension Category="windows.widgets" xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">
+        <Extension Category="windows.widgets" xmlns="http://schemas.microsoft.com/appx/manifest/widgets/windows10/2021">
           <widgets:WidgetProvider
             DisplayName="Bikram Sambat Calendar"
             Description="Today's BS date, AD date and tithi in the Widgets board"
