@@ -87,6 +87,15 @@ public class BsDateTests
         Assert.Equal("-१२", BsDate.ToDevanagari(-12));
         Assert.Equal("-२१४७४८३६४८", BsDate.ToDevanagari(int.MinValue));
     }
+
+    [Fact]
+    public void ToDevanagari_StringOverload_ConvertsDigitsOnly()
+    {
+        Assert.Equal("२०८३-०५-०६", BsDate.ToDevanagari("2083-05-06"));
+        Assert.Equal("no digits!", BsDate.ToDevanagari("no digits!"));
+        Assert.Equal("", BsDate.ToDevanagari(""));
+        Assert.Null(BsDate.ToDevanagari(null!));
+    }
 }
 
 public class HolidayDataTests

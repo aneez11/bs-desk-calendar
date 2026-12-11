@@ -39,6 +39,11 @@ public static class BsDataValidator
         int[] expected;
         if (expectedOverrides is not null && expectedOverrides.TryGetValue(bsYear, out var overrideRow))
         {
+            if (overrideRow is null || overrideRow.Length != 12)
+            {
+                issues.Add($"BS {bsYear}: expected-override row is {(overrideRow is null ? "null" : $"length {overrideRow.Length}")}, expected 12 months.");
+                return issues;
+            }
             expected = overrideRow;
         }
         else
@@ -50,6 +55,11 @@ public static class BsDataValidator
         for (int a = 0; a < parsed.Count; a++)
         {
             var actual = parsed[a];
+            if (actual is null)
+            {
+                issues.Add($"BS {bsYear} array #{a + 1}: null month-length array.");
+                continue;
+            }
             if (actual.Length != 12)
             {
                 issues.Add($"BS {bsYear} array #{a + 1}: expected 12 months, got {actual.Length}.");
@@ -74,6 +84,16 @@ public static class BsDataValidator
         IReadOnlyDictionary<int, IReadOnlyList<int[]>> parsedByYear)
     {
         var issues = new List<string>();
+        if (fixture is null || fixture.Count == 0)
+        {
+            issues.Add("Fixture is null or empty.");
+            return issues;
+        }
+        if (parsedByYear is null)
+        {
+            issues.Add("Parsed data is null.");
+            return issues;
+        }
         foreach (var (year, expectedMonths) in fixture)
         {
             if (!parsedByYear.TryGetValue(year, out var parsed) || parsed.Count == 0)

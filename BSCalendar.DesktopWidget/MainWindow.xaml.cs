@@ -27,7 +27,6 @@ public partial class MainWindow : Window
     private bool _dragging;
     private int _dragOffsetX; // physical px: AppWindow.Position - cursor
     private int _dragOffsetY;
-    private Point _lastPointer; // last DIP pointer position (Windows.Foundation.Point)
     private DateTime _lastRefreshDate = DateTime.MinValue;
     private bool _positioned;
     private CalendarWindow? _calendarWindow;
@@ -89,7 +88,7 @@ public partial class MainWindow : Window
         var size = new SizeInt32(Math.Max(1, (int)(270 * scale)), Math.Max(1, (int)(190 * scale)));
         _appWindow.Resize(size);
 
-        if (_settings.WindowX is int x && _settings.WindowY is int y)
+        if (_settings.WindowX is int x && _settings.WindowY is int y && IsOnAnyDisplay(x, y))
         {
             _appWindow.Move(new PointInt32(x, y));
             return;
@@ -99,6 +98,22 @@ public partial class MainWindow : Window
         int defaultX = area.X + area.Width - size.Width - (int)(16 * scale);
         int defaultY = area.Y + (int)(16 * scale);
         _appWindow.Move(new PointInt32(defaultX, defaultY));
+    }
+
+    /// <summary>
+    /// True when the saved top-left point lies on a currently connected
+    /// display's work area. Guards against restoring the widget off-screen
+    /// after a monitor is unplugged (falls back to the default corner).
+    /// </summary>
+    private static bool IsOnAnyDisplay(int x, int y)
+    {
+        foreach (var area in DisplayArea.FindAll())
+        {
+            var wa = area.WorkArea;
+            if (x >= wa.X && x < wa.X + wa.Width && y >= wa.Y && y < wa.Y + wa.Height)
+                return true;
+        }
+        return false;
     }
 
     private void MainWindow_Closed(object sender, WindowEventArgs args)
@@ -134,14 +149,12 @@ public partial class MainWindow : Window
         var (cursorX, cursorY) = WindowStyleHelper.GetCursorScreenPosition();
         _dragOffsetX = _appWindow.Position.X - cursorX;
         _dragOffsetY = _appWindow.Position.Y - cursorY;
-        _lastPointer = e.GetCurrentPoint(Root).Position;
         _dragging = true;
         Root.CapturePointer(e.Pointer);
     }
 
     private void Root_PointerMoved(object sender, PointerRoutedEventArgs e)
     {
-        _lastPointer = e.GetCurrentPoint(Root).Position;
         if (!_dragging) return;
 
         var (cursorX, cursorY) = WindowStyleHelper.GetCursorScreenPosition();
@@ -156,10 +169,17 @@ public partial class MainWindow : Window
         SavePosition();
     }
 
-    private static bool IsFromButton(PointerRoutedEventArgs e) =>
-        e.OriginalSource is FrameworkElement fe &&
-        (fe.Name is "CalendarButton" or "CloseButton" ||
-         fe.Parent is FrameworkElement parent && parent.Name is "CalendarButton" or "CloseButton");
+    private static bool IsFromButton(PointerRoutedEventArgs e)
+    {
+        // Walk the visual tree: OriginalSource is typically the FontIcon
+        // inside a toolbar Button, at any depth.
+        for (DependencyObject? o = e.OriginalSource as DependencyObject; o is not null; o = VisualTreeHelper.GetParent(o))
+        {
+            if (o is FrameworkElement fe && fe.Name is "CalendarButton" or "CloseButton")
+                return true;
+        }
+        return false;
+    }
 
     // --- Content -----------------------------------------------------------
 

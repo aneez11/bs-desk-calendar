@@ -33,10 +33,28 @@ public sealed class HolidayData
 
     private HolidayData(List<Holiday> holidays) => _holidays = holidays;
 
+    private static readonly object DefaultGate = new();
     private static HolidayData? _default;
 
-    /// <summary>The embedded dataset. Loads (and validates) on first use.</summary>
-    public static HolidayData Default => _default ??= LoadFromEmbeddedResource();
+    /// <summary>
+    /// The embedded dataset. Loads (and validates) on first use. Thread-safe
+    /// double-checked load: concurrent first-touch (e.g. Widgets COM
+    /// callbacks racing the UI thread) parses exactly once, and a failed
+    /// load is not cached (a later call retries instead of rethrowing a
+    /// cached poisoning exception).
+    /// </summary>
+    public static HolidayData Default
+    {
+        get
+        {
+            var existing = System.Threading.Volatile.Read(ref _default);
+            if (existing is not null) return existing;
+            lock (DefaultGate)
+            {
+                return _default ??= LoadFromEmbeddedResource();
+            }
+        }
+    }
 
     /// <summary>All seeded entries, in dataset order (annual entries show their seed-year date).</summary>
     public IReadOnlyList<Holiday> All => _holidays;

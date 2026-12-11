@@ -10,9 +10,13 @@
   <Project Path="BSCalendar.WidgetProvider.Tests/BSCalendar.WidgetProvider.Tests.csproj">
     <Platform Project="x64" />
   </Project>
-  <!-- MSIX packaging project (wapproj): builds in Visual Studio / with
-       DesktopBridge targets available; kept out of headless CI builds. -->
-  <Project Path="BSCalendar.Package/BSCalendar.Package.wapproj">
-    <Platform Project="x64" />
-  </Project>
+  <!-- BSCalendar.Package/BSCalendar.Package.wapproj is deliberately NOT in
+       the solution: the SDK solution parser rejects .wapproj headless
+       (MSB4025 ProjectType '' not found), which would break
+       `dotnet build BSCalendar.slnx` everywhere except Visual Studio.
+       Open the .wapproj directly in VS, or use scripts/Package-Msix.ps1.
+       Note: build with plain `dotnet build BSCalendar.slnx` (per-project
+       x64 mappings apply); the slnx defines no solution-level platform
+       configurations, so `-p:Platform=x64` at solution scope is invalid
+       (MSB4126) - pass it per project as CI does. -->
 </Solution>

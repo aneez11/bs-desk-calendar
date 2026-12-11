@@ -296,11 +296,14 @@ line in `plan.md`, §3-P3 below). Git history retains the code.
   extension — out of scope for this audit; noted as future work.)
 - `plan.md` §3 still lists `Widgets/bs-calendar.json` (deleted in prior
   remediation; `CardBuilder` builds JSON in code). One-line doc fix.
-- `BSCalendar.WidgetProvider.Tests.csproj` carries a
-  `WindowsAppSdkSelfContained` property that does not match the WASDK
-  property name (`WindowsAppSDKSelfHost` family) and is inert. Remove it
-  rather than leave a placebo; tests pass on the installed framework
-  regardless.
+- `BSCalendar.WidgetProvider.Tests.csproj`'s
+  `WindowsAppSdkSelfContained=true` looks like a typo for the
+  `WindowsAppSDKSelfHost` family but is in fact the real WASDK Base-targets
+  property and is load-bearing (removing it fails the build: "requires a
+  package reference to Microsoft.WindowsAppSDK.Runtime… or set
+  <WindowsAppSdkSelfContained>"). Kept, with a clarifying comment. (An
+  initial remediation attempt removed it; the phase gate caught the error
+  and it was restored.)
 - Historical docs (`docs/AUDIT.md`, `docs/AUDIT-REMEDIATION-PLAN.md`)
   mention `legacy/` as past fact. Intentionally **not** rewritten —
   they are the record of the prior pass; this file supersedes them.

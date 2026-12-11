@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- Required: framework-dependent WASDK build needs the Runtime package
+         reference or this self-contained opt-in (Base targets error). -->
     <WindowsAppSdkSelfContained>true</WindowsAppSdkSelfContained>
     <Platforms>x64</Platforms>
   </PropertyGroup>

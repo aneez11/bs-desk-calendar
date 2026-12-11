@@ -87,6 +87,32 @@ public class HamroPatroTests
     }
 
     [Fact]
+    public void DiffAgainstFixture_MatchingData_HasNoIssues()
+    {
+        var row2083 = new[] { 31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30 };
+        var fixture = new Dictionary<int, int[]> { [2083] = row2083 };
+        var parsed = new Dictionary<int, IReadOnlyList<int[]>> { [2083] = new List<int[]> { row2083 } };
+        Assert.Empty(BsDataValidator.DiffAgainstFixture(fixture, parsed));
+    }
+
+    [Fact]
+    public void Validator_NullAndMalformedInputs_ReportIssuesNeverThrow()
+    {
+        // "Never throws" contract (BsDataValidator), nulls included.
+        Assert.NotEmpty(BsDataValidator.ValidateMonthLengths(2083,
+            new List<int[]> { null! }));
+        Assert.NotEmpty(BsDataValidator.ValidateMonthLengths(2083,
+            new List<int[]> { new int[12] },
+            new Dictionary<int, int[]> { [2083] = null! }));
+        Assert.NotEmpty(BsDataValidator.ValidateMonthLengths(2083,
+            new List<int[]> { new int[12] },
+            new Dictionary<int, int[]> { [2083] = new int[11] }));
+        Assert.NotEmpty(BsDataValidator.DiffAgainstFixture(null!, new Dictionary<int, IReadOnlyList<int[]>>()));
+        Assert.NotEmpty(BsDataValidator.DiffAgainstFixture(
+            new Dictionary<int, int[]> { [2083] = new int[12] }, null!));
+    }
+
+    [Fact]
     public void DiffAgainstFixture_ReportsMissingYear()
     {
         var fixture = new Dictionary<int, int[]> { [2083] = new[] { 31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30 } };

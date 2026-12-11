@@ -9,6 +9,10 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        // Fail loudly in the log instead of vanishing: a native XAML init
+        // failure (e.g. AUDIT-2 §2.1) otherwise leaves no diagnostic at all.
+        UnhandledException += (_, e) =>
+            Interop.AppLog.Error($"UnhandledException (handled={e.Handled})", e.Exception);
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)

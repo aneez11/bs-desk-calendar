@@ -15,8 +15,6 @@ public class BsConverterTests
     }
 
     // Independently-known Nepali New Year (Baishakh 1) anchors.
-    // Independently-known Nepali New Year (Baishakh 1) anchors plus the
-    // community-verified nepkit reference points.
     [Theory]
     [InlineData(2078, 2021, 4, 14)]
     [InlineData(2079, 2022, 4, 14)]
@@ -34,12 +32,12 @@ public class BsConverterTests
     }
 
     [Fact]
-    public void Today_Converts_ToBsYear2083()
+    public void FixedDate_2026_08_22_Converts_ToBsYear2083()
     {
-        var today = new DateTime(2026, 8, 22);
-        var bs = BsConverter.ToBs(today);
+        var ad = new DateTime(2026, 8, 22);
+        var bs = BsConverter.ToBs(ad);
         Assert.Equal(2083, bs.Year);
-        Assert.Equal(today, BsConverter.ToAd(bs));
+        Assert.Equal(ad, BsConverter.ToAd(bs));
     }
 
     // Community-verified reference points from the nepkit dataset.
@@ -92,7 +90,7 @@ public class BsConverterTests
     {
         // Sweep a representative set of AD dates and verify lossless round-trip.
         var ad = BsConverter.MinAdDate;
-        var maxAd = new DateTime(2034, 4, 13); // ~ BS 2091 boundary guard
+        var maxAd = BsConverter.MaxAdDate;
         var step = TimeSpan.FromDays(1);
         int count = 0;
         while (ad <= maxAd)

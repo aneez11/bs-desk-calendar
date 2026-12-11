@@ -60,6 +60,10 @@ See `AGENTS.md` for the enforced rules and `plan.md` for the design.
 Requires the .NET 10 SDK (pinned by `global.json`).
 
 ```powershell
+# Whole solution (headless; the .wapproj is not in the .slnx - see
+# BSCalendar.slnx comment). Plain form: per-project x64 mappings apply.
+dotnet build BSCalendar.slnx
+
 # Core + tests (any machine with the .NET SDK):
 dotnet test BSCalendar.Core.Tests/BSCalendar.Core.Tests.csproj
 

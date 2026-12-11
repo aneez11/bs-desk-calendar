@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Runtime.InteropServices;
 
 namespace BSCalendar.DesktopWidget.Interop;
@@ -29,6 +30,7 @@ internal sealed class TrayIcon : IDisposable
     private readonly Action _onContextMenu;
     private readonly WndProcDelegate _wndProc; // rooted: must outlive the window
     private IntPtr _hwnd;
+    private IntPtr _icon;      // loaded tray.ico handle (owned; stock icon when zero)
     private bool _disposed;
 
     private delegate IntPtr WndProcDelegate(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
@@ -89,6 +91,43 @@ internal sealed class TrayIcon : IDisposable
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr LoadIcon(IntPtr hInstance, string lpIconName);
 
+    private const uint IMAGE_ICON = 1;
+    private const uint LR_LOADFROMFILE = 0x00000010;
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr LoadImage(IntPtr hInst, string lpszName, uint uType,
+        int cxDesired, int cyDesired, uint fuLoad);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool DestroyIcon(IntPtr hIcon);
+
+    /// <summary>
+    /// The app's own Assets\tray.ico (present unpackaged and packaged, same
+    /// relative layout), falling back to the stock application icon.
+    /// </summary>
+    private IntPtr LoadTrayIcon()
+    {
+        try
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "Assets", "tray.ico");
+            if (File.Exists(path))
+            {
+                var h = LoadImage(IntPtr.Zero, path, IMAGE_ICON, 16, 16, LR_LOADFROMFILE);
+                if (h != IntPtr.Zero)
+                {
+                    _icon = h;
+                    return h;
+                }
+                AppLog.Warn($"TrayIcon: LoadImage(tray.ico) failed ({Marshal.GetLastWin32Error()})");
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("TrayIcon.LoadTrayIcon failed", ex);
+        }
+        return LoadIcon(IntPtr.Zero, "IDI_APPLICATION");
+    }
+
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr GetModuleHandle(string? lpModuleName);
 
@@ -128,7 +167,7 @@ internal sealed class TrayIcon : IDisposable
                 UId = 1,
                 UFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP,
                 UCallbackMessage = WM_TRAYICON,
-                HIcon = LoadIcon(IntPtr.Zero, "IDI_APPLICATION"),
+                HIcon = LoadTrayIcon(),
                 SzTip = "BS Calendar — Bikram Sambat widget",
                 SzInfo = "",
                 SzInfoTitle = "",
@@ -182,6 +221,11 @@ internal sealed class TrayIcon : IDisposable
                 Shell_NotifyIcon(NIM_DELETE, ref nid);
                 DestroyWindow(_hwnd);
                 _hwnd = IntPtr.Zero;
+                if (_icon != IntPtr.Zero)
+                {
+                    DestroyIcon(_icon);
+                    _icon = IntPtr.Zero;
+                }
             }
         }
         catch (Exception ex)
