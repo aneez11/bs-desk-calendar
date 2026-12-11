@@ -11,26 +11,40 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Month navigation -->
+        <!-- Header: month title + AD range subtitle (left), Today + nav (right) -->
         <Grid Grid.Row="0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Button x:Name="PrevButton" Grid.Column="0" Click="Prev_Click"
-                    AutomationProperties.Name="Previous month" Padding="8,4">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10"
+                        VerticalAlignment="Center">
+                <TextBlock x:Name="MonthTitle" FontSize="24" FontWeight="Bold"
+                           AutomationProperties.Name="Current month" />
+                <TextBlock x:Name="MonthSubtitle" FontSize="13" Opacity="0.65"
+                           VerticalAlignment="Center"
+                           AutomationProperties.Name="Gregorian range of this BS month" />
+            </StackPanel>
+            <Button x:Name="TodayButton" Grid.Column="1" Content="आज"
+                    Click="Today_Click" Margin="0,0,8,0" Padding="14,5"
+                    Background="{ThemeResource AccentFillColorDefaultBrush}"
+                    Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                    AutomationProperties.Name="Go to today" />
+            <Button x:Name="PrevButton" Grid.Column="2" Click="Prev_Click"
+                    AutomationProperties.Name="Previous month"
+                    Width="34" Height="34" Padding="0" CornerRadius="17" Margin="0,0,8,0">
                 <FontIcon Glyph="&#xE76B;" FontSize="14" />
             </Button>
-            <TextBlock x:Name="MonthTitle" Grid.Column="1" HorizontalAlignment="Center"
-                       FontSize="20" FontWeight="SemiBold" AutomationProperties.Name="Current month" />
-            <Button x:Name="NextButton" Grid.Column="2" Click="Next_Click"
-                    AutomationProperties.Name="Next month" Padding="8,4">
+            <Button x:Name="NextButton" Grid.Column="3" Click="Next_Click"
+                    AutomationProperties.Name="Next month"
+                    Width="34" Height="34" Padding="0" CornerRadius="17">
                 <FontIcon Glyph="&#xE76C;" FontSize="14" />
             </Button>
         </Grid>
@@ -44,18 +58,32 @@
             </Grid.ColumnDefinitions>
         </Grid>
 
-        <!-- 42-cell month grid, built in code-behind -->
-        <Grid Grid.Row="2" x:Name="MonthGrid" RowSpacing="2" ColumnSpacing="2" />
+        <!-- 42 rich cells, built in code-behind: holiday/event line + AD day
+             corner, big BS day, tithi line. -->
+        <Grid Grid.Row="2" x:Name="MonthGrid" RowSpacing="0" ColumnSpacing="0" />
 
-        <!-- Selected-day detail -->
-        <StackPanel Grid.Row="3" Spacing="4" Margin="0,8,0,0">
-            <TextBlock x:Name="DetailBs" FontSize="16" FontWeight="SemiBold" AutomationProperties.Name="Selected BS date" />
-            <TextBlock x:Name="DetailAd" FontSize="13" AutomationProperties.Name="Selected Gregorian date" />
-            <TextBlock x:Name="DetailWeekday" FontSize="13" AutomationProperties.Name="Weekday" />
-            <TextBlock x:Name="DetailTithi" FontSize="13" AutomationProperties.Name="Tithi" />
-            <TextBlock x:Name="DetailHoliday" FontSize="13" FontWeight="SemiBold"
-                       Foreground="{ThemeResource AccentFillColorDefaultBrush}" AutomationProperties.Name="Holiday" />
-        </StackPanel>
+        <!-- Selected-day detail card -->
+        <Border Grid.Row="3" Margin="0,6,0,0" Padding="12,10"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="1" CornerRadius="8">
+            <StackPanel Spacing="2">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock x:Name="DetailBs" FontSize="18" FontWeight="SemiBold"
+                               AutomationProperties.Name="Selected BS date" />
+                    <Border x:Name="TodayBadge" Background="#177245" CornerRadius="4"
+                            Padding="6,1" VerticalAlignment="Center" Visibility="Collapsed">
+                        <TextBlock Text="आज" FontSize="11" FontWeight="SemiBold" Foreground="White" />
+                    </Border>
+                </StackPanel>
+                <TextBlock x:Name="DetailHoliday" FontSize="13" FontWeight="SemiBold"
+                           Foreground="#B42318" Visibility="Collapsed"
+                           AutomationProperties.Name="Holiday" />
+                <TextBlock x:Name="DetailAd" FontSize="13" AutomationProperties.Name="Selected Gregorian date" />
+                <TextBlock x:Name="DetailWeekday" FontSize="13" AutomationProperties.Name="Weekday" />
+                <TextBlock x:Name="DetailTithi" FontSize="13" AutomationProperties.Name="Tithi" />
+            </StackPanel>
+        </Border>
 
         <CheckBox x:Name="DevanagariToggle" Grid.Row="4" Content="Devanagari numerals"
                   IsChecked="True" Checked="DevanagariToggle_Changed" Unchecked="DevanagariToggle_Changed"
