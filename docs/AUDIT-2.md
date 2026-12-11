@@ -376,3 +376,26 @@ errors) · packaged MSIX launches and stays alive.
 - Tithi remains a mean-motion approximation (±1 near boundaries) and lunar
   holidays are seeded per BS year (2083 gazetted) — unchanged from prior
   audit, documented in README/plan, not findings of this pass.
+
+---
+
+## 6. Outcome (remediation applied in this pass)
+
+All §4 milestones landed with green gates; final verification on the
+finished tree:
+
+- `dotnet test BSCalendar.Core.Tests` — **79/79 passed** (76 prior + 3 new:
+  Devanagari-string overload, fixture-diff happy path, validator nulls).
+- `dotnet test BSCalendar.WidgetProvider.Tests -p:Platform=x64` — **3/3**.
+- `dotnet build` DesktopWidget x64, WidgetProvider x64, and
+  `dotnet build BSCalendar.slnx` — **clean, 0 warnings** (warnings are errors).
+- **Packaged MSIX** rebuilt via `scripts/Package-Msix.ps1 -Install`
+  (80,750,491 bytes signed): installed package binds the
+  `Microsoft.WindowsAppRuntime.1.8_8000.994.2142.0_x64` framework, launches,
+  stays alive and responding with its window open, AppX container
+  retained, and **zero** Application Error / .NET Runtime events for the
+  launch. (Pre-fix package crashed same-second every launch.)
+- **Provider activation probe** against the staged comhost: create → cast
+  to `IWidgetProvider` → `Deactivate` call all succeed (see §2.2).
+- `legacy/` deleted; README/plan reconciled; historical audit docs left
+  as the record of their pass.
