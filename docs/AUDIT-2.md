@@ -79,7 +79,21 @@ Root-cause chain (verified, not conjecture):
    framework package the manifest never declared, XAML initialization
    failfasts (`0xc000027b`), and the container is torn down the same second.
 
-**Fix:** packaged publish configuration + manifest dependency.
+**Correction during remediation (same symptom, second defect):** after the
+framework dependency was added and the package repacked, the app *still*
+failfasted at the identical offset (`0x3a7515`) though the bootstrapper now
+bound cleanly (no more `0x80070032` event; `Dependencies` shows the 1.8
+framework bound). Root cause #2: **`dotnet publish` in MSIX mode does not
+copy the compiled XAML payloads** (`App.xbf`, `MainWindow.xbf`,
+`CalendarWindow.xbf`, `BSCalendar.DesktopWidget.pri`) to the publish
+directory — the wapproj normally collects them from the RID build output.
+Staging the `.xbf` files from `bin\x64\Release\…\win-x64\` (and letting
+`makepri` index them into `resources.pri`; a loose app `.pri` makes makepri
+fail PRI175 "Duplicate Entry") fixed the launch: process alive, responding,
+window open, AppX container retained, zero crash events. Both defects are
+required fixes; the packaging script stages both.
+
+**Fix:** packaged publish configuration + manifest dependency + staged XBF.
 
 - Add a packaged mode to `BSCalendar.DesktopWidget.csproj` (conditional
   properties): unpackaged dev builds keep
@@ -91,7 +105,10 @@ Root-cause chain (verified, not conjecture):
   `<Dependencies>`:
   `PackageDependency Name="Microsoft.WindowsAppRuntime.1.8"`,
   Publisher `CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US`,
-  `MinVersion="8000.946.1701.0"`, `ProcessorArchitecture="x64"`.
+  `MinVersion="8000.946.1701.0"` (the schema defines no
+  `ProcessorArchitecture` attribute on `PackageDependency` — verified by
+  `makeappx` error C00CE015 during the repack; x64 is carried by
+  `<Identity ProcessorArchitecture="x64">` instead).
   The version is pinned from the referenced WASDK itself
   (`Microsoft.WindowsAppSDK.Runtime` 1.8.260804001 →
   `WindowsAppSDK-VersionInfo.json`: runtime `8000.946.1701.0`; also
@@ -130,9 +147,23 @@ the default COM interface is unambiguous.
 CsWinRT (`CsWinRTComponent`) was considered and rejected as heavier than
 needed: the class already implements the projection's `IWidgetProvider`, and
 .NET COM hosting is the documented activation path for exactly this shape.
-If host activation still fails after repackaging, CsWinRT is the escalation
-— recorded as a residual risk in §5, with the post-fix probe result as the
-evidence either way.
+
+**Probe results (remediation):** activating the comhost CLSID out-of-package
+via a manual `HKCU\Software\Classes\CLSID` registration + a .NET probe
+(create → cast to `IWidgetProvider` → `Deactivate` call) **passes** with a
+framework-dependent provider runtimeconfig. Two traps were found and fixed
+along the way: (1) a self-contained provider publish produces an
+`includedFrameworks` runtimeconfig that COM hosting rejects (NETSDK1128;
+activation fails `0x80008093`) — the provider must publish
+framework-dependent; (2) framework-dependent then needs a
+`Microsoft.NETCore.App` runtime — with `DOTNET_ROOT` emptied, activation
+fails `0x80008083`, but staging a local dotnet-root layout in the package
+(`shared\Microsoft.NETCore.App\<ver>` + `host\fxr\<ver>\hostfxr.dll`, copied
+from the machine's installed runtime by the packaging script) restores
+activation (probe reaches the typelib stage in a Framework-CLR host and
+fully succeeds in a CoreCLR host). The script therefore stages that layout
+(+~76 MB uncompressed) so the provider activates even on machines without
+a machine-wide .NET 10 runtime.
 
 ### 2.3 `dotnet build BSCalendar.slnx` fails outside Visual Studio
 
@@ -319,14 +350,17 @@ errors) · packaged MSIX launches and stays alive.
 
 ## 5. Residual risks / honest unknowns
 
-- **Provider activation is proven by construction, not yet by host.**
-  After milestone 3 the comhost is activated out-of-package (registry
-  probe) and the packaged app launch is verified live; the Widgets board
-  itself is a human-interaction surface (Win+W) that was not automated.
-  If the board still refuses the provider, the escalation is a CsWinRT
-  component (`CsWinRTComponent=true` + activatable class registration) —
-  the comhost build either works in the probe or it doesn't, and the
-  probe result is reported in the milestone-3 commit message.
+- **Provider activation is proven by COM probe, not yet by the Widgets
+  board UI.** The comhost activates, casts to `IWidgetProvider`, and takes
+  calls out-of-package (see §2.2 probe results); the packaged app launch is
+  verified live. The board itself (Win+W → pin "Bikram Sambat Calendar")
+  is a human-interaction surface that was not automated. If the board
+  still refuses the provider, the escalation is a CsWinRT component
+  (`CsWinRTComponent=true` + activatable class registration).
+- **Clean-machine runtime resolution is layout-proven, not machine-proven.**
+  The staged `shared\` + `host\fxr\` layout activated the provider with
+  `DOTNET_ROOT` pointed at the staged root; a truly runtime-less machine
+  (no registry install, no env) was not available to test end-to-end.
 - **Framework prerequisite is now explicit.** Machines without the
   Windows App Runtime 1.8 framework package will fail MSIX install with a
   named missing dependency instead of crashing at launch. Shipping the

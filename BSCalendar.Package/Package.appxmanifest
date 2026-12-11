@@ -31,8 +31,7 @@
     <PackageDependency
       Name="Microsoft.WindowsAppRuntime.1.8"
       Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
-      MinVersion="8000.946.1701.0"
-      ProcessorArchitecture="x64" />
+      MinVersion="8000.946.1701.0" />
   </Dependencies>
 
   <Resources>
